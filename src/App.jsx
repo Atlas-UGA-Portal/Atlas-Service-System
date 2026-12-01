@@ -5,6 +5,7 @@ import AdminLayout from './components/AdminLayout.jsx'
 import Dashboard from './pages/admin/Dashboard.jsx'
 import Groups from './pages/admin/Groups.jsx'
 import Events from './pages/admin/Events.jsx'
+import Summaries from './pages/admin/Summaries.jsx'
 import ServiceLogs from './pages/admin/ServiceLogs.jsx'
 import Contacts from './pages/admin/Contacts.jsx'
 import Nominations from './pages/admin/Nominations.jsx'
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="members" element={<Navigate to="/admin/groups?tab=members" replace />} />
         <Route path="groups" element={<Groups />} />
         <Route path="events" element={<Events />} />
+        <Route path="summaries" element={<Summaries />} />
         <Route path="logs" element={<ServiceLogs />} />
         <Route path="contacts" element={<Contacts />} />
         <Route path="nominations" element={<Nominations />} />

@@ -12,7 +12,7 @@ const STANDING = [
 ]
 
 export default function Dashboard() {
-  const { settings, roster, mentors, orgs, events, signups, logs, allLogs, nominations } = useAdminData()
+  const { settings, roster, mentors, orgs, events, signups, logs, allLogs, nominations, dashboardContent } = useAdminData()
 
   const eventsById = useMemo(() => new Map(events.map((e) => [e.id, e])), [events])
 
@@ -55,10 +55,11 @@ export default function Dashboard() {
       const stats = computeEventStats(ev, { signups, logs })
       if (!stats.verified) return
       const key = metric.toLowerCase()
-      if (!by.has(key)) by.set(key, { metric, verified: 0, partners: new Set() })
+      if (!by.has(key)) by.set(key, { metric, verified: 0, partners: new Set(), notes: [] })
       const agg = by.get(key)
       agg.verified += stats.verified
       agg.partners.add(org?.name || ev.org_id)
+      if (ev.impact_note) agg.notes.push(`${org?.name || ev.org_id}, ${fmtDate(ev.event_date)}: ${ev.impact_note}`)
     })
     return [...by.values()].sort((a, b) => b.verified - a.verified)
   }, [events, orgs, signups, logs])
@@ -206,8 +207,9 @@ export default function Dashboard() {
 
       <section>
         <div className="plate">
-          <h2>Impact This Semester</h2>
+          <h2>{dashboardContent?.impact_heading || 'Impact This Semester'}</h2>
         </div>
+        {dashboardContent?.impact_intro && <p>{dashboardContent.impact_intro}</p>}
         {impactByMetric.length === 0 ? (
           <p className="empty">No verified impact yet — it fills in once service logs report a quantity.</p>
         ) : (
@@ -219,15 +221,21 @@ export default function Dashboard() {
                   key={agg.metric}
                   title={[...agg.partners].join(', ')}
                 >
-                  <b>{agg.verified}</b>
+                  <b>
+                    {agg.verified}
+                    {agg.notes.length > 0 && '*'}
+                  </b>
                   <span>{agg.metric}</span>
                 </div>
               ))}
             </div>
             <p className="note">
-              Verified impact only — the per-event average, not the raw sum of every member&rsquo;s
-              answer. Hover a figure to see which partners feed it.
+              Group totals are averaged per event; donation drives are added together; some figures are
+              set by an officer on the Summaries page. Hover a figure to see which partners feed it.
             </p>
+            {impactByMetric.flatMap((agg) => agg.notes).map((t) => (
+              <p className="note" key={t}>* {t}</p>
+            ))}
           </>
         )}
       </section>

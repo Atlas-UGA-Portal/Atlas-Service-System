@@ -990,3 +990,20 @@ grant execute on function withdraw_log(bigint) to authenticated;
 -- member originally asked for. Officers already have update rights through
 -- logs_admin; members can't touch this column.
 alter table service_logs add column if not exists requested_hours numeric;
+
+-- ── Summaries page ─────────────────────────────────────────────────
+-- Why an officer typed a figure by hand (e.g. "about 45; some not logged").
+alter table events add column if not exists impact_note text;
+
+-- Officer-editable wording on the Dashboard. Single row.
+create table if not exists dashboard_content (
+  id             int primary key default 1 check (id = 1),
+  impact_heading text,
+  impact_intro   text
+);
+insert into dashboard_content (id) values (1) on conflict (id) do nothing;
+alter table dashboard_content enable row level security;
+drop policy if exists dashboard_content_officer on dashboard_content;
+create policy dashboard_content_officer on dashboard_content for all to authenticated
+  using (is_officer()) with check (is_officer());
+grant select, update on dashboard_content to authenticated;

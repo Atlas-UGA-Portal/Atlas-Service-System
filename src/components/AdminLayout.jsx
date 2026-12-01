@@ -10,6 +10,7 @@ const ADMIN_NAV = [
   ['/admin', 'Dashboard'],
   ['/admin/groups', 'Groups'],
   ['/admin/events', 'Events'],
+  ['/admin/summaries', 'Summaries'],
   ['/admin/logs', 'Service Logs'],
   ['/admin/contacts', 'Contacts'],
   ['/admin/messages', 'Messages'],
@@ -18,7 +19,7 @@ const ADMIN_NAV = [
 ]
 
 async function loadReferenceData() {
-  const [settings, roster, mentors, orgs, events, signups, logs, nominations, contacts, accountStatus, messages] =
+  const [settings, roster, mentors, orgs, events, signups, logs, nominations, contacts, accountStatus, messages, dashboardContent] =
     await Promise.all([
       supabase.from('settings').select('*').eq('id', 1).maybeSingle(),
       supabase.from('roster').select('*').order('full_name'),
@@ -31,11 +32,14 @@ async function loadReferenceData() {
       supabase.from('contacts').select('*').order('created_at', { ascending: false }),
       supabase.from('account_status').select('*').order('full_name'),
       supabase.from('messages').select('*').order('created_at'),
+      supabase.from('dashboard_content').select('*').eq('id', 1).maybeSingle(),
     ])
   for (const r of [settings, roster, mentors, orgs, events, signups, logs, nominations, contacts, accountStatus, messages]) {
     if (r.error) throw r.error
   }
   return {
+    // Not in the throw list: the app must load before schema.sql is re-run.
+    dashboardContent: dashboardContent.data ?? null,
     settings: settings.data,
     roster: roster.data ?? [],
     mentors: mentors.data ?? [],

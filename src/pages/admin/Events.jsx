@@ -380,9 +380,8 @@ export default function Events() {
       logsCount: t.logsCount + stats.logsCount,
       hours: t.hours + stats.hours,
       reported: t.reported + stats.reported,
-      verified: t.verified + stats.verified,
     }),
-    { claimed: 0, capacity: 0, logsCount: 0, hours: 0, reported: 0, verified: 0 },
+    { claimed: 0, capacity: 0, logsCount: 0, hours: 0, reported: 0 },
   )
 
   // Verified impact grouped by metric ("Meals Cooked", "Books Donated"…), so
@@ -821,7 +820,7 @@ export default function Events() {
         <section>
           <div className="plate">
             <h2>Impact by Metric</h2>
-            <span>verified — per-event averages</span>
+            <span>averaged or added together, per event</span>
           </div>
           {impactGroups.length === 0 ? (
             <p className="empty">No verified impact yet — it fills in once approved service logs report a quantity.</p>
@@ -936,7 +935,7 @@ export default function Events() {
                   <td className="n">{totals.claimed}</td>
                   <td className="n">{totals.logsCount}</td>
                   <td className="n">{round(totals.hours)}</td>
-                  <td className="n">{totals.verified}</td>
+                  <td className="n soft" title="Meals, books and plants are different units, so they are not added up">—</td>
                   <td></td>
                   <td></td>
                   <td className="n">
